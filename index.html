@@ -1,0 +1,78 @@
+<style></style><!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link href="publication-web-resources/css/main.css" rel="stylesheet" type="text/css">
+		</link>
+		<script src="publication-web-resources/script/main.js" type="text/javascript">
+		</script>
+	<style>
+    html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* Remove barras de rolagem */
+        background-color: #ffffff; 
+    }
+
+    /* O container principal onde o InDesign joga tudo. 
+       Geralmente é o body ou uma div logo dentro dele. 
+       Vamos garantir que ele seja o alvo da transformação */
+    #layout-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform-origin: center center; /* O zoom parte do meio */
+        /* As linhas abaixo serão controladas pelo Javascript, 
+           mas deixamos aqui por garantia */
+    }
+</style>
+</head>
+	<body onload="showHideArrows()">
+		<iframe onload="showHideArrows()" id="contentIFrame" class="contentIframeClass" src="publication-web-resources/html/publication.html">		</iframe>
+		<iframe id="dummyIFrame" class="dummyFrameClass">		</iframe>
+	<script>
+    // --- CONFIGURAÇÃO: COLOQUE AQUI O TAMANHO DO SEU ARQUIVO INDESIGN ---
+    var larguraOriginal = 1366; // Ex: 1920, 1024, etc.
+    var alturaOriginal = 768;  // Ex: 1080, 768, etc.
+    // ---------------------------------------------------------------------
+
+    function ajustarTela() {
+        // Pega o tamanho atual da janela do navegador
+        var larguraTela = window.innerWidth;
+        var alturaTela = window.innerHeight;
+
+        // Calcula a proporção necessária (Regra de 3)
+        var escalaLargura = larguraTela / larguraOriginal;
+        var escalaAltura = alturaTela / alturaOriginal;
+
+        // ESCOLHE O MENOR ZOOM: Isso garante que NADA seja cortado (Fit)
+        // Se quiser que preencha tudo cortando as sobras (Cover), mude Math.min para Math.max
+        var escalaFinal = Math.min(escalaLargura, escalaAltura);
+
+        // Identifica o que deve ser redimensionado
+        // O InDesign geralmente joga tudo solto no body ou numa div container.
+        // Vamos aplicar no body, mas forçando ele a se comportar como um bloco
+        var elementoAlvo = document.body; 
+
+        // Aplica o Zoom e Centraliza
+        // O translate(-50%, -50%) garante que fique no meio exato da tela
+        elementoAlvo.style.transform = "translate(-50%, -50%) scale(" + escalaFinal + ")";
+        
+        // Força o body a ter o tamanho original fixo para o zoom funcionar
+        elementoAlvo.style.width = larguraOriginal + "px";
+        elementoAlvo.style.height = alturaOriginal + "px";
+        elementoAlvo.style.position = "absolute";
+        elementoAlvo.style.top = "50%";
+        elementoAlvo.style.left = "50%";
+        elementoAlvo.style.transformOrigin = "center center";
+    }
+
+    // Executa assim que carrega
+    window.addEventListener('load', ajustarTela);
+    // Executa toda vez que alguém redimensiona a janela ou gira o celular
+    window.addEventListener('resize', ajustarTela);
+</script>
+	</body>
+</html>
